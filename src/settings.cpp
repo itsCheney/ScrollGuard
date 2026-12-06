@@ -6,6 +6,7 @@
 
 #include "app.h"
 #include "config.h"
+#include "rawtest.h"
 #include "resource.h"
 
 namespace {
@@ -153,6 +154,9 @@ INT_PTR CALLBACK DialogProc(HWND dlg, UINT msg, WPARAM wParam, LPARAM) {
                     return TRUE;
                 case IDC_DEFAULTS:
                     LoadIntoDialog(dlg, Config{});
+                    return TRUE;
+                case IDC_RAWTEST:
+                    ShowRawInputTest(reinterpret_cast<HINSTANCE>(GetWindowLongPtrW(dlg, GWLP_HINSTANCE)));
                     return TRUE;
                 case IDC_HOTKEY_CLEAR:
                     SendDlgItemMessageW(dlg, IDC_HOTKEY, HKM_SETHOTKEY, 0, 0);

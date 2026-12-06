@@ -14,6 +14,7 @@ add_executable(ScrollGuard WIN32
   src/config.cpp
   src/settings.cpp
   src/icons.cpp
+  src/rawtest.cpp
   src/res/app.rc
 )
 

@@ -44,6 +44,7 @@ HICON g_appIconLarge = nullptr;
 State g_state = kPaused;
 bool g_trayAdded = false;
 bool g_hotkeyOk = true;
+bool g_testMode = false;
 
 const wchar_t* StateText(State s) {
     switch (s) {
@@ -86,9 +87,9 @@ void TrayBalloon(const wchar_t* title, const std::wstring& text, DWORD flags) {
 }
 
 void UpdateState() {
-    const bool active = g_cfg.enabled && (g_cfg.globalMode || g_targetForeground);
+    const bool active = g_testMode || (g_cfg.enabled && (g_cfg.globalMode || g_targetForeground));
     filter::SetActive(active);
-    const State s = !g_cfg.enabled ? kPaused : (active ? kActive : kIdle);
+    const State s = !active && !g_cfg.enabled ? kPaused : (active ? kActive : kIdle);
     if (s != g_state) {
         g_state = s;
         TrayUpdate(false);
@@ -283,6 +284,11 @@ std::wstring HotkeyToString(UINT vk, UINT mods) {
 }
 
 HICON AppIcon(bool large) { return large ? g_appIconLarge : g_appIconSmall; }
+
+void AppSetTestMode(bool on) {
+    g_testMode = on;
+    UpdateState();
+}
 
 int WINAPI wWinMain(HINSTANCE inst, HINSTANCE, PWSTR, int) {
     HANDLE mutex = CreateMutexW(nullptr, TRUE, kMutexName);

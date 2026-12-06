@@ -15,3 +15,5 @@ bool AppHotkeyOk();
 std::wstring AppStatusText();
 std::wstring HotkeyToString(UINT vk, UINT mods);
 HICON AppIcon(bool large);
+// Forces filtering on (globally) while the input test window is open.
+void AppSetTestMode(bool on);
