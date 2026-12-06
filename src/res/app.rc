@@ -1,0 +1,71 @@
+#pragma code_page(65001)
+#include <windows.h>
+#include "resource.h"
+
+IDI_APP ICON "ScrollGuard.ico"
+CREATEPROCESS_MANIFEST_RESOURCE_ID RT_MANIFEST "app.manifest"
+
+#define UDS_STYLE (0x0002 | 0x0004 | 0x0020 | 0x0080 | 0x0010)
+/* UDS_SETBUDDYINT | UDS_ALIGNRIGHT | UDS_ARROWKEYS | UDS_NOTHOUSANDS | UDS_AUTOBUDDY */
+
+IDD_SETTINGS DIALOGEX 0, 0, 272, 266
+STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
+EXSTYLE WS_EX_APPWINDOW
+CAPTION "ScrollGuard 设置"
+FONT 9, "Microsoft YaHei UI", 400, 0, 0x1
+BEGIN
+    AUTOCHECKBOX    "启用滚轮过滤", IDC_ENABLED, 10, 8, 150, 12, WS_TABSTOP
+
+    GROUPBOX        "过滤规则", IDC_STATIC, 7, 24, 258, 68
+    LTEXT           "连续滚动达到", IDC_STATIC, 16, 40, 50, 9
+    EDITTEXT        IDC_THRESHOLD, 68, 37, 34, 13, ES_NUMBER | ES_AUTOHSCROLL
+    CONTROL         "", IDC_THRESHOLD_SPIN, "msctls_updown32", UDS_STYLE, 0, 0, 0, 0
+    LTEXT           "格才放行，不足的滚动会被拦截", IDC_STATIC, 106, 40, 152, 9
+    LTEXT           "相邻两格间隔不超过", IDC_STATIC, 16, 58, 72, 9
+    EDITTEXT        IDC_GAP, 90, 55, 40, 13, ES_NUMBER | ES_AUTOHSCROLL
+    CONTROL         "", IDC_GAP_SPIN, "msctls_updown32", UDS_STYLE, 0, 0, 0, 0
+    LTEXT           "毫秒，视为同一次连续滚动", IDC_STATIC, 134, 58, 124, 9
+    LTEXT           "仅处理纵向滚轮；其他软件模拟的滚动不受影响。", IDC_STATIC, 16, 76, 242, 9, WS_DISABLED
+
+    GROUPBOX        "生效范围", IDC_STATIC, 7, 98, 258, 64
+    AUTORADIOBUTTON "仅当以下程序在前台时生效（多个用分号分隔）", IDC_MODE_PROCESS, 16, 112, 240, 10, WS_GROUP | WS_TABSTOP
+    EDITTEXT        IDC_PROCESSES, 28, 125, 228, 13, ES_AUTOHSCROLL
+    AUTORADIOBUTTON "始终生效（全局）", IDC_MODE_GLOBAL, 16, 145, 240, 10
+
+    GROUPBOX        "快捷键", IDC_STATIC, 7, 168, 258, 46
+    LTEXT           "启用/暂停：", IDC_STATIC, 16, 184, 44, 9
+    CONTROL         "", IDC_HOTKEY, "msctls_hotkey32", WS_BORDER | WS_TABSTOP | WS_GROUP, 62, 181, 130, 13
+    PUSHBUTTON      "清除", IDC_HOTKEY_CLEAR, 198, 181, 40, 13
+    AUTOCHECKBOX    "切换时播放提示音", IDC_BEEP, 16, 199, 150, 10, WS_TABSTOP
+
+    AUTOCHECKBOX    "开机自动启动", IDC_AUTOSTART, 10, 221, 150, 10, WS_TABSTOP
+    LTEXT           "", IDC_STATUS, 10, 235, 255, 9
+    PUSHBUTTON      "恢复默认", IDC_DEFAULTS, 7, 247, 52, 14
+    DEFPUSHBUTTON   "确定", IDOK, 115, 247, 48, 14
+    PUSHBUTTON      "取消", IDCANCEL, 166, 247, 48, 14
+    PUSHBUTTON      "应用", IDC_APPLY, 217, 247, 48, 14
+END
+
+VS_VERSION_INFO VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "080404b0"
+        BEGIN
+            VALUE "FileDescription", "ScrollGuard - 鼠标滚轮轻微滚动过滤"
+            VALUE "FileVersion", "1.0.0"
+            VALUE "InternalName", "ScrollGuard"
+            VALUE "OriginalFilename", "ScrollGuard.exe"
+            VALUE "ProductName", "ScrollGuard"
+            VALUE "ProductVersion", "1.0.0"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0804, 1200
+    END
+END

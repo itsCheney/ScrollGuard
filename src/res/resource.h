@@ -1,0 +1,28 @@
+#pragma once
+
+#ifndef IDC_STATIC
+#define IDC_STATIC (-1)
+#endif
+
+#define IDI_APP 1
+#define IDD_SETTINGS 100
+
+#define IDC_ENABLED 1001
+#define IDC_THRESHOLD 1002
+#define IDC_THRESHOLD_SPIN 1003
+#define IDC_GAP 1004
+#define IDC_GAP_SPIN 1005
+#define IDC_MODE_PROCESS 1006
+#define IDC_PROCESSES 1007
+#define IDC_MODE_GLOBAL 1008
+#define IDC_HOTKEY 1009
+#define IDC_HOTKEY_CLEAR 1010
+#define IDC_BEEP 1011
+#define IDC_AUTOSTART 1012
+#define IDC_STATUS 1013
+#define IDC_DEFAULTS 1014
+#define IDC_APPLY 1015
+
+#define ID_TRAY_TOGGLE 2001
+#define ID_TRAY_SETTINGS 2002
+#define ID_TRAY_EXIT 2003
