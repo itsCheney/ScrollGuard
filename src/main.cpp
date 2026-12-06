@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <commctrl.h>
 #include <shellapi.h>
+#include <tlhelp32.h>
 #include <windowsx.h>
 
 #include <algorithm>
@@ -94,14 +95,38 @@ void UpdateState() {
     }
 }
 
-std::wstring LowerFileName(const std::wstring& path) {
-    const size_t slash = path.find_last_of(L"\\/");
-    std::wstring name = slash == std::wstring::npos ? path : path.substr(slash + 1);
-    CharLowerBuffW(name.data(), static_cast<DWORD>(name.size()));
+// Looks up an executable name from the system process list. This deliberately
+// does NOT open a handle to the process: anti-cheat software watches for
+// handles opened to the game, and a snapshot of the process list (the same
+// data Task Manager shows) never touches the target process itself.
+std::wstring ProcessNameByPid(DWORD pid) {
+    std::wstring name;
+    HANDLE snap = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    if (snap == INVALID_HANDLE_VALUE) return name;
+    PROCESSENTRY32W pe{};
+    pe.dwSize = sizeof(pe);
+    for (BOOL ok = Process32FirstW(snap, &pe); ok; ok = Process32NextW(snap, &pe)) {
+        if (pe.th32ProcessID == pid) {
+            name = pe.szExeFile;
+            CharLowerBuffW(name.data(), static_cast<DWORD>(name.size()));
+            break;
+        }
+    }
+    CloseHandle(snap);
     return name;
 }
 
 void CheckForeground(bool force) {
+    if (g_cfg.globalMode) {
+        // Global mode never needs to know which program is in front.
+        g_lastForegroundPid = static_cast<DWORD>(-1);
+        if (g_targetForeground || force) {
+            g_targetForeground = false;
+            UpdateState();
+        }
+        return;
+    }
+
     DWORD pid = 0;
     if (HWND fg = GetForegroundWindow()) GetWindowThreadProcessId(fg, &pid);
     if (!force && pid == g_lastForegroundPid) return;
@@ -109,15 +134,9 @@ void CheckForeground(bool force) {
 
     bool match = false;
     if (pid != 0 && !g_targets.empty()) {
-        if (HANDLE proc = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, pid)) {
-            wchar_t path[MAX_PATH * 2];
-            DWORD len = ARRAYSIZE(path);
-            if (QueryFullProcessImageNameW(proc, 0, path, &len)) {
-                const std::wstring name = LowerFileName(std::wstring(path, len));
-                match = std::find(g_targets.begin(), g_targets.end(), name) != g_targets.end();
-            }
-            CloseHandle(proc);
-        }
+        const std::wstring name = ProcessNameByPid(pid);
+        match = !name.empty() &&
+                std::find(g_targets.begin(), g_targets.end(), name) != g_targets.end();
     }
     if (match != g_targetForeground || force) {
         g_targetForeground = match;
